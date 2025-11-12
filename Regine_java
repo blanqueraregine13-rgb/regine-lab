@@ -1,1 +1,100 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class SimpleCalculator extends JFrame implements ActionListener {
+
+    private JTextField textField;
+    private double num1 = 0, num2 = 0, result = 0;
+    private char operator;
+
+    public SimpleCalculator() {
+        setTitle("Simple Calculator");
+        setSize(350, 450);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(null);
+
+        textField = new JTextField();
+        textField.setBounds(30, 30, 280, 50);
+        textField.setFont(new Font("Arial", Font.BOLD, 20));
+        textField.setEditable(false);
+        add(textField);
+
+        String[] buttonLabels = {
+            "7", "8", "9", "/",
+            "4", "5", "6", "*",
+            "1", "2", "3", "-",
+            "0", ".", "C", "+",
+            "="
+        };
+
+        int x = 30, y = 100;
+        for (int i = 0; i < buttonLabels.length; i++) {
+            JButton btn = new JButton(buttonLabels[i]);
+            btn.setFont(new Font("Arial", Font.BOLD, 18));
+            btn.setBounds(x, y, 60, 50);
+            btn.addActionListener(this);
+            add(btn);
+
+            x += 70;
+            if ((i + 1) % 4 == 0) {
+                x = 30;
+                y += 60;
+            }
+        }
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String cmd = e.getActionCommand();
+
+        // if number or decimal
+        if ((cmd.charAt(0) >= '0' && cmd.charAt(0) <= '9') || cmd.equals(".")) {
+            textField.setText(textField.getText() + cmd);
+        } 
+        // Clear button
+        else if (cmd.equals("C")) {
+            textField.setText("");
+            num1 = num2 = result = 0;
+        } 
+        // Equal button
+        else if (cmd.equals("=")) {
+            try {
+                num2 = Double.parseDouble(textField.getText());
+                switch (operator) {
+                    case '+': result = num1 + num2; break;
+                    case '-': result = num1 - num2; break;
+                    case '*': result = num1 * num2; break;
+                    case '/': 
+                        if (num2 == 0) {
+                            textField.setText("Error (Divide by 0)");
+                            return;
+                        }
+                        result = num1 / num2; break;
+                }
+                textField.setText(String.valueOf(result));
+                num1 = result;
+            } catch (Exception ex) {
+                textField.setText("Error");
+            }
+        } 
+        // Operator (+ - * /)
+        else {
+            try {
+                num1 = Double.parseDouble(textField.getText());
+                operator = cmd.charAt(0);
+                textField.setText("");
+            } catch (Exception ex) {
+                textField.setText("Error");
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new SimpleCalculator().setVisible(true);
+        });
+    }
+}
 
